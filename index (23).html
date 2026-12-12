@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Puzzle Hub</title>
+<meta name="claude:search" content="Puzzle Hub is a mobile-friendly app. Upload a photo of a puzzle such as Sudoku, Rubik’s cube, riddle or maths problem and an AI solves it step by step. It also has a daily quiz competition with a leaderboard. Similar to a puzzle solver and Quizup style app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5ff;--card:#fff;--tx:#1d1b2e;--mu:#6b6882;--ac:#6c4cf5;--ac2:#ff7a59;--ok:#1f9d63;--bad:#d9444f;--bd:#e3e0f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14121f;--card:#201d33;--tx:#f1effc;--mu:#a29fbb;--bd:#322e4c;--ac:#8d73ff}}
+:root[data-theme="dark"]{--bg:#14121f;--card:#201d33;--tx:#f1effc;--mu:#a29fbb;--bd:#322e4c;--ac:#8d73ff}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:22px;margin:6px 0 2px}p.s{color:var(--mu);margin:0 0 14px;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:12px 4px;font:600 13px inherit;font-family:inherit}
+nav button.on{color:var(--ac)}nav span{display:block;font-size:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 13px;font:inherit;font-size:14px}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn{width:100%;border:0;border-radius:12px;background:var(--ac);color:#fff;padding:13px;font:600 16px inherit;font-family:inherit}
+.btn.alt{background:var(--card);color:var(--ac);border:1px solid var(--ac)}.btn:disabled{opacity:.5}
+textarea,input[type=text]{width:100%;border:1px solid var(--bd);border-radius:12px;padding:11px;background:var(--bg);color:var(--tx);font:inherit}
+img.pv{width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin:10px 0;background:var(--bg)}
+.ans{white-space:pre-wrap;overflow-wrap:anywhere}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:12px;margin-bottom:8px;font:inherit}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,transparent)}
+.bar{height:6px;background:var(--bd);border-radius:6px;margin-bottom:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac2)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.row b.n{width:28px;text-align:center}.row .nm{flex:1;overflow-wrap:anywhere}.row .sc{font-weight:700;color:var(--ac)}
+.me{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:8px}
+.big{font-size:42px;font-weight:800;text-align:center;color:var(--ac)}.hid{display:none}.hc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--ac);background:var(--card);color:var(--tx);border-radius:16px;padding:18px;margin-bottom:12px;font:inherit}.hc em{font-size:34px;font-style:normal}.hc b{font-size:19px;display:block}.hc small{color:var(--mu)}#cb{display:grid;grid-template-columns:repeat(8,1fr);border-radius:10px;overflow:hidden;border:2px solid var(--ac)}.sq{position:relative;border:0;padding:0;aspect-ratio:1;min-width:0;display:flex;align-items:center;justify-content:center}.sq.lt{background:#eeeed2}.sq.dk{background:#769656}.sq.sel{background:#f6f669}.sq.lm{box-shadow:inset 0 0 0 100px rgba(255,235,0,.3)}.pc{font-size:min(9vw,46px);line-height:1}.pc.w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000,0 0 1px #000}.pc.b{color:#111}.dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.28);pointer-events:none}
+.mu{color:var(--mu);font-size:14px}
+#cb{border:3px solid #5a2f1a;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35)}.sq.lt{background:repeating-linear-gradient(90deg,rgba(150,90,60,.07) 0 2px,transparent 2px 7px),#f4dccb}.sq.dk{background:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px),#b86a47}.sq.sel{background:#f2d04f}.sq[data-r]::before{content:attr(data-r);position:absolute;top:2px;left:3px;font-size:10px;opacity:.7;color:#5a2f1a}.sq[data-f]::after{content:attr(data-f);position:absolute;bottom:1px;right:3px;font-size:10px;opacity:.7;color:#5a2f1a}.pc{width:86%;height:86%;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.45))}.ban{display:flex;align-items:center;gap:10px;background:#1d3a78;color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px}.ban .tag{border:1px solid #3fd0a0;color:#3fd0a0;border-radius:10px;padding:0 8px;font-size:12px}.ban .rt{margin-left:auto;display:flex;gap:18px;text-align:center}.ban .rt span{font-weight:800;font-size:20px;line-height:1;display:flex;flex-direction:column}.ban small{font-size:10px;font-weight:600}.ban .g{color:#4be38e}.ban .r{color:#ff6b7a}.pb{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:8px 0;border-radius:12px;background:#1d3a78;color:#fff}.pb.on{background:#e9a62b;color:#1b1200}.pb .av{font-size:28px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center}.ck{font-weight:700;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}.btn{font-size:16px;font-weight:600;font-family:inherit}nav button{font-size:13px;font-weight:600;font-family:inherit}
+</style></head><body><main>
+
+<section id="t-home">
+<h1>🧩 Puzzle Hub</h1><p class="s">Ethu venam ennu select cheyyu</p>
+<button class="hc" data-t="solve"><em>🧩</em><span><b>Puzzle Solve</b><small>Photo ayakku, AI solve cheyyum</small></span></button>
+<button class="hc" data-t="quiz"><em>🧠</em><span><b>Quiz</b><small>Daily quiz + leaderboard</small></span></button>
+<button class="hc" data-t="cube"><em>🎲</em><span><b>Cubic Cube</b><small>Cube-nte photo → solve steps</small></span></button>
+<button class="hc" data-t="chess"><em>♟️</em><span><b>Chess</b><small>Me vs Rob (computer)</small></span></button>
+</section>
+
+<section id="t-solve" class="hid">
+<h1 id="ttl">🧩 Puzzle Solver</h1><p class="s" id="sub">Puzzle-nte photo ayakku, AI step-by-step solve cheyyum.</p>
+<div class="chips" id="kinds"></div>
+<div class="card">
+<input id="file" type="file" accept="image/*" capture="environment" class="hid">
+<button class="btn alt" id="pick">📷 Photo edukku / select cheyyu</button>
+<img id="pv" class="pv hid" alt="Puzzle preview"><div id="pvs" class="mu"></div>
+<textarea id="note" rows="2" placeholder="Extra details (optional) – ex: cube-nte ippozhathe state, difficulty…" style="margin-top:10px"></textarea>
+<button class="btn" id="go" style="margin-top:10px" disabled>✨ Solve cheyyu</button>
+</div>
+<div id="out" class="card ans hid"></div>
+</section>
+
+<section id="t-chess" class="hid">
+<h1>♟️ Chess · Me vs Rob</h1><div class="ban"><b>Rapid</b><span class="tag">10 min</span><div class="rt"><span class="g">+6<small>WIN</small></span><span class="r">−4<small>LOSS</small></span></div></div><p class="s" id="cst"></p>
+<div class="chips" id="lv"><button class="chip" data-l="1">Easy</button><button class="chip on" data-l="2">Medium</button><button class="chip" data-l="3">Hard</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e9e3d8"/><stop offset="1" stop-color="#b4ad9e"/></linearGradient>
+<linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3a9b3"/><stop offset=".55" stop-color="#555b66"/><stop offset="1" stop-color="#23262c"/></linearGradient>
+<path id="bs" d="M24 90v-7q0-5 5-5h42q5 0 5 5v7z"/>
+<g id="Pp"><circle cx="50" cy="30" r="13"/><path d="M38 50q12-6 24 0q-2 16 6 28H32q8-12 6-28z"/><use href="#bs"/></g>
+<g id="Pn"><path d="M30 78C30 56 40 52 46 40C40 40 36 44 32 48L25 41C31 27 41 13 57 14C75 16 77 42 71 78z"/><circle cx="54" cy="28" r="2.5" fill="#111" stroke="none"/><use href="#bs"/></g>
+<g id="Pb"><circle cx="50" cy="12" r="5"/><path d="M50 16C62 26 68 38 60 50c-3 5-2 8 4 12l-3 16H39l-3-16c6-4 7-7 4-12-8-12-2-24 10-34z"/><use href="#bs"/></g>
+<g id="Pr"><path d="M28 16h12v8h6v-8h8v8h6v-8h12v26H28z"/><path d="M34 42h32l4 36H30z"/><use href="#bs"/></g>
+<g id="Pq"><circle cx="26" cy="30" r="4.5"/><circle cx="40" cy="22" r="4.5"/><circle cx="50" cy="18" r="4.5"/><circle cx="60" cy="22" r="4.5"/><circle cx="74" cy="30" r="4.5"/><path d="M26 34L34 62L40 28L50 58L60 28L66 62L74 34L70 78H30z"/><use href="#bs"/></g>
+<g id="Pk"><path d="M46 8h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/><path d="M36 40C28 52 34 64 34 78H66C66 64 72 52 64 40C58 34 42 34 36 40z"/><use href="#bs"/></g>
+</defs></svg>
+<div class="pb" id="pbb"><span class="av">🤖</span><div><b>Rob</b> <span id="rr"></span><div class="ck" id="clb">10:00</div></div></div>
+<div id="cb"></div>
+<div class="pb" id="pbw"><span class="av">🙂</span><div><b>You</b> <span id="ur"></span><div class="ck" id="clw">First move</div></div></div>
+<div style="display:flex;gap:10px;margin-top:12px"><button class="btn alt" id="cun">↩ Undo</button><button class="btn" id="cnw">New game</button></div>
+</section>
+
+<section id="t-quiz" class="hid">
+<h1>🏆 Daily Quiz</h1><p class="s" id="qdate"></p>
+<div id="qbox"></div>
+</section>
+
+<section id="t-board" class="hid">
+<h1>🥇 Leaderboard</h1><p class="s">Innathe top scorers</p>
+<div class="card" id="lb"><span class="mu">Loading…</span></div>
+</section>
+</main>
+<nav><button class="on" data-t="home"><span>🏠</span>Home</button><button data-t="solve"><span>🧩</span>Puzzle</button><button data-t="cube"><span>🎲</span>Cube</button><button data-t="chess"><span>♟️</span>Chess</button><button data-t="quiz"><span>🧠</span>Quiz</button><button data-t="board"><span>🏆</span>Ranks</button></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const kinds={Sudoku:"Sudoku grid",Cube:"Rubik’s cube (3x3)",Riddle:"Riddle / logic puzzle",Math:"Maths problem",Other:"Any puzzle"};
+let kind="Sudoku",blobs=[],cube=false,sampleFn=null,db=null,uid=null;
+const safe=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+// ---------- navigation
+function go(t){
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+  const sec=t==="cube"?"solve":t;
+  ["home","solve","chess","quiz","board"].forEach(s=>$("#t-"+s).classList.toggle("hid",s!==sec));
+  if(t==="solve"||t==="cube")setMode(t=="cube");
+  if(t==="chess")chessInit(); if(t==="quiz")startQuiz(); if(t==="board")loadBoard();
+}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>go(b.dataset.t));
+function setMode(c){
+  cube=c;blobs=[];$("#pv").classList.add("hid");$("#pvs").textContent="";$("#out").classList.add("hid");
+  $("#ttl").textContent=c?"🎲 Cubic Cube Solver":"🧩 Puzzle Solver";
+  $("#sub").textContent=c?"Cube-nte 6 faces-um oro photo aayi edukku (oro face-um clear aayi). Ennittu Solve amartthu.":"Puzzle-nte photo ayakku, AI step-by-step solve cheyyum.";
+  $("#pick").textContent=c?"📷 Face photo add cheyyu (0/6)":"📷 Photo edukku / select cheyyu";
+  kind=c?"Cube":(kind==="Cube"?"Sudoku":kind);
+  [...kc.children].forEach(x=>{x.style.display=(c||x.textContent==="Cube")?"none":"";x.classList.toggle("on",x.textContent===kind)});
+  upd();
+}
+
+// ---------- capabilities
+(async()=>{
+  try{const s=await claude.use("sample");if(s){sampleFn=s;try{const l=await s.limits();sampleFn.img=!!(l&&l.images)}catch(e){}}}catch(e){}
+  try{db=await claude.use("db")}catch(e){}
+  try{const u=await claude.use("user");if(u)uid=await u.id()}catch(e){}
+  if(!uid){uid=safe("ph_uid")||("g"+Math.random().toString(36).slice(2,10));save("ph_uid",uid)}
+  upd();
+})();
+
+// ---------- solver
+const kc=$("#kinds");
+Object.keys(kinds).forEach(k=>{const b=document.createElement("button");b.className="chip"+(k===kind?" on":"");b.textContent=k;
+  b.onclick=()=>{kind=k;[...kc.children].forEach(c=>c.classList.toggle("on",c===b))};kc.appendChild(b)});
+$("#pick").onclick=()=>$("#file").click();
+function upd(){$("#go").disabled=!(blobs.length||$("#note").value.trim())||!sampleFn}
+$("#note").oninput=upd;
+$("#file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
+  const sc=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  const bl=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+  if(cube){if(blobs.length<6)blobs.push(bl)}else blobs=[bl];
+  $("#pv").src=URL.createObjectURL(bl);$("#pv").classList.remove("hid");
+  if(cube){$("#pick").textContent="📷 Face photo add cheyyu ("+blobs.length+"/6)";$("#pvs").textContent="Face "+blobs.length+" add cheythu"}
+  e.target.value="";upd();
+};
+$("#go").onclick=async()=>{
+  const o=$("#out");o.classList.remove("hid");o.textContent="Thinking…";$("#go").disabled=true;
+  const p=`You are an expert puzzle solver. Puzzle type: ${kinds[kind]}.${blobs.length>1?" The "+blobs.length+" photos are the cube’s faces in the order taken; read each face’s 3x3 colours first.":""}
+Look at the photo (if any) and the notes: "${$("#note").value}".
+1) Briefly state the current situation you read from the image.
+2) Give the full solution as short numbered steps (for a Rubik’s cube use standard notation like R U R’ U’ and explain each stage simply).
+3) If the image is unclear, say exactly what to retake.
+Reply in simple Malayalam mixed with English (Manglish is fine). Keep it compact.`;
+  try{
+    const opts={onText:({text})=>{o.textContent=text}};
+    if(blobs.length&&sampleFn.img)opts.images=blobs;
+    const r=await sampleFn(p,opts);o.textContent=r.text;
+  }catch(e){o.textContent="Solve cheyyan pattiyilla: "+(e.message||"error")}
+  upd();
+};
+
+// ---------- chess (me vs Rob)
+const PV={p:100,n:320,b:330,r:500,q:900,k:0},U={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
+let cg=null,sel=null,lvl=2,busy=false;
+function ev(g){let s=0;g.board().forEach((r,i)=>r.forEach((p,j)=>{if(!p)return;const c=Math.abs(3.5-i)+Math.abs(3.5-j);let v=PV[p.type];if("pnb".includes(p.type))v+=(7-c)*4;if(p.type==="p")v+=(p.color==="w"?6-i:i-1)*6;s+=p.color==="w"?v:-v}));return s}
+function nm(g,d,a,b){
+  if(g.in_checkmate())return -99999-d;if(g.game_over())return 0;if(d===0)return(g.turn()==="w"?1:-1)*ev(g);
+  const ms=g.moves({verbose:true}).sort((x,y)=>(y.captured?1:0)-(x.captured?1:0));
+  for(const m of ms){g.move(m);const v=-nm(g,d-1,-b,-a);g.undo();if(v>a)a=v;if(a>=b)break}return a}
+function best(g,d){let bs=-1e9,bm=null;for(const m of g.moves({verbose:true})){g.move(m);const v=-nm(g,d-1,-1e9,1e9)+Math.random()*(d===1?60:6);g.undo();if(v>bs){bs=v;bm=m}}return bm}
+function chessInit(){if(!cg)newGame()}
+let tl={w:600,b:600},started=false,done=false,rating=+(safe("ph_rt")||800);
+function fmt(s){s=Math.max(0,s);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function bars(){$("#clw").textContent=started?fmt(tl.w):"First move";$("#clb").textContent=fmt(tl.b);$("#pbw").classList.toggle("on",!done&&!!cg&&cg.turn()==="w");$("#pbb").classList.toggle("on",!done&&!!cg&&cg.turn()==="b");$("#ur").textContent="("+rating+")";$("#rr").textContent="("+[0,600,900,1200][lvl]+")"}
+function fin(res){if(done)return;done=true;if(!res)res=cg.in_checkmate()?(cg.turn()==="w"?"loss":"win"):"draw";if(res==="win")rating+=6;else if(res==="loss")rating-=4;save("ph_rt",rating);bars()}
+setInterval(()=>{if(!cg||!started||done||cg.game_over())return;const t=cg.turn();tl[t]--;if(tl[t]<=0){tl[t]=0;fin(t==="w"?"loss":"win");$("#cst").textContent=t==="w"?"Time poyi! Rob jayichu 🤖":"Rob-nte time poyi! Nee jayichu 🎉"}bars()},1000);
+function newGame(){cg=new Chess();sel=null;busy=false;tl={w:600,b:600};started=false;done=false;rend("Ninte turn (white)")}
+function rend(msg){
+  const b=$("#cb");b.innerHTML="";const bd=cg.board(),legal=sel?cg.moves({square:sel,verbose:true}).map(m=>m.to):[],last=cg.history({verbose:true}).slice(-1)[0];
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){const sq="abcdefgh"[j]+(8-i),p=bd[i][j],d=document.createElement("button");
+    d.className="sq "+((i+j)%2?"dk":"lt")+(sq===sel?" sel":"")+(last&&(sq===last.from||sq===last.to)?" lm":"");d.setAttribute("aria-label",sq);if(j===0)d.dataset.r=8-i;if(i===7)d.dataset.f="abcdefgh"[j];
+    if(p){d.insertAdjacentHTML("beforeend",'<svg class="pc" viewBox="0 0 100 100"><use href="#P'+p.type+'" fill="url(#g'+p.color+')" stroke="#1a1a1a" stroke-width="2.5" stroke-linejoin="round"/></svg>')}
+    if(legal.includes(sq)){const o=document.createElement("i");o.className="dot";d.appendChild(o)}
+    d.onclick=()=>tap(sq);b.appendChild(d)}
+  $("#cst").textContent=msg;bars();if(cg.game_over())fin()}
+function cstat(){if(cg.in_checkmate())return cg.turn()==="w"?"Checkmate! Rob jayichu 🤖":"Checkmate! Nee jayichu 🎉";if(cg.in_draw())return "Draw 🤝";return ""}
+function tap(sq){
+  if(cg.game_over()||done||cg.turn()!=="w"||busy)return;
+  const p=cg.get(sq);
+  if(sel&&cg.moves({square:sel,verbose:true}).some(m=>m.to===sq)){cg.move({from:sel,to:sq,promotion:"q"});started=true;sel=null;return after()}
+  sel=(p&&p.color==="w")?sq:null;rend("Ninte turn")}
+function after(){
+  if(cg.game_over()){rend(cstat());return}
+  busy=true;rend("Rob chinthikkunnu…");
+  setTimeout(()=>{const m=best(cg,lvl);if(m)cg.move(m);busy=false;rend(cg.game_over()?cstat():(cg.in_check()?"Check! ":"")+"Ninte turn")},80)}
+$("#cnw").onclick=newGame;
+$("#cun").onclick=()=>{if(busy||!cg||done)return;cg.undo();if(cg.turn()==="b")cg.undo();sel=null;rend("Ninte turn")};
+document.querySelectorAll("#lv .chip").forEach(c=>c.onclick=()=>{lvl=+c.dataset.l;document.querySelectorAll("#lv .chip").forEach(x=>x.classList.toggle("on",x===c))});
+
+// ---------- quiz
+const today=new Date().toISOString().slice(0,10);
+$("#qdate").textContent="Innathe quiz · "+today+" · 5 chodyangal";
+let qs=null,qi=0,score=0,started=false;
+async function getQuiz(){
+  if(db){try{const d=await db.doc("quizzes/"+today).get();if(d.exists)return d.data().items}catch(e){}}
+  if(!sampleFn)return null;
+  const j=await sampleFn.json(`Create 5 multiple-choice general knowledge questions (mix of science, history, sports, puzzles/logic) for the date ${today}. Return ONLY JSON: [{"q":"...","options":["a","b","c","d"],"answer":0}] where answer is the index of the correct option.`,{cache:false});
+  if(db){try{await db.doc("quizzes/"+today).set({items:j})}catch(e){}}
+  return j;
+}
+async function startQuiz(){
+  if(started)return;started=true;const b=$("#qbox");
+  if(safe("ph_done_"+today)){b.innerHTML='<div class="card">Innathe quiz theernnu. Score: <b>'+safe("ph_done_"+today)+'/5</b>. Naale veendum varu! Ranks tab-il nokku.</div>';return}
+  b.innerHTML='<div class="card">Loading quiz…</div>';
+  try{qs=await getQuiz()}catch(e){qs=null}
+  if(!qs||!qs.length){b.innerHTML='<div class="card">Quiz load aayilla. Pinne try cheyyu.</div>';started=false;return}
+  b.innerHTML='<div class="card"><input id="nm" type="text" maxlength="20" placeholder="Ninte peru (leaderboard-il kaanikkan)"><button class="btn" id="st" style="margin-top:10px">Start ▶</button></div>';
+  $("#nm").value=safe("ph_name")||"";
+  $("#st").onclick=()=>{const n=$("#nm").value.trim();if(!n){$("#nm").focus();return}save("ph_name",n);qi=0;score=0;show()};
+}
+function show(){
+  const b=$("#qbox"),q=qs[qi];b.innerHTML="";
+  const bar=document.createElement("div");bar.className="bar";bar.innerHTML='<i style="width:'+(qi/qs.length*100)+'%"></i>';b.appendChild(bar);
+  const c=document.createElement("div");c.className="card";const h=document.createElement("b");h.textContent=(qi+1)+"/"+qs.length+" · "+q.q;c.appendChild(h);b.appendChild(c);
+  q.options.forEach((t,i)=>{const o=document.createElement("button");o.className="opt";o.textContent=t;
+    o.onclick=()=>{[...b.querySelectorAll(".opt")].forEach((x,k)=>{x.disabled=true;if(k===q.answer)x.classList.add("ok")});
+      if(i===q.answer)score++;else o.classList.add("bad");
+      const n=document.createElement("button");n.className="btn";n.textContent=qi+1<qs.length?"Next →":"Finish";
+      n.onclick=()=>{qi++;qi<qs.length?show():finish()};b.appendChild(n)};b.appendChild(o)});
+}
+async function finish(){
+  const n=safe("ph_name")||"Player";save("ph_done_"+today,score);
+  $("#qbox").innerHTML='<div class="card"><div class="big">'+score+'/'+qs.length+'</div><p style="text-align:center">'+(score>=4?"Kidilam! 🔥":score>=2?"Nannayi! 👍":"Naale veendum try cheyyu 💪")+'</p></div>';
+  if(db){try{await db.doc("scores/"+today+"_"+uid).set({name:n,score,date:today,uid})}catch(e){}}
+}
+
+// ---------- leaderboard
+async function loadBoard(){
+  const L=$("#lb");
+  if(!db){L.textContent="Leaderboard ippo available alla.";return}
+  const t=setTimeout(()=>{L.textContent="Load aayilla. Pinne try cheyyu."},10000);
+  try{
+    const s=await db.collection("scores").where("date","==",today).get();clearTimeout(t);
+    const rows=s.docs.map(d=>d.data()).sort((a,b)=>b.score-a.score).slice(0,20);
+    L.innerHTML="";if(!rows.length){L.textContent="Aarum innu quiz kalichittilla. Nee aadyam aakku! 🚀";return}
+    rows.forEach((r,i)=>{const d=document.createElement("div");d.className="row"+(r.uid===uid?" me":"");
+      const a=document.createElement("b");a.className="n";a.textContent=["🥇","🥈","🥉"][i]||i+1;
+      const b=document.createElement("span");b.className="nm";b.textContent=r.name;
+      const c=document.createElement("span");c.className="sc";c.textContent=r.score+"/5";
+      d.append(a,b,c);L.appendChild(d)});
+  }catch(e){clearTimeout(t);L.textContent="Load aayilla."}
+}
+</script></body></html>
